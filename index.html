@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artifacts as Memory Beyond the Agent Boundary</title>
+<meta name="description" content="A formalism and empirical study of how reinforcement learning agents externalize memory through environmental artifacts.">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Artifacts as Memory<br>Beyond the Agent Boundary</h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><em>Anonymous Authors</em></span>
+          </div>
+
+          <div class="is-size-6 publication-authors">
+            <span class="author-block">Paper under double-blind review. Please do not distribute.</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper [TBD]</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" class="external-link button is-normal is-rounded is-dark is-disabled" aria-disabled="true" onclick="return false;">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code [TBD]</span>
+                </a>
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <figure class="image teaser-figure">
+        <img src="figures/environments.png" alt="Environments considered for learning in the presence of other fixed artifacts.">
+      </figure>
+      <h2 class="subtitle has-text-centered">
+        Reinforcement learning agents can use the <span class="dnerf">environment</span> as a form of memory &mdash;
+        unintentionally, and through the conventional sensory stream alone.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            The situated view of cognition holds that intelligent behavior depends not only on internal memory,
+            but on an agent's active use of environmental resources. Here, we begin formalizing this intuition
+            within Reinforcement Learning (RL). We introduce a mathematical framing for how the environment can
+            functionally serve as an agent's memory, and prove that certain observations, which we call
+            <em>artifacts</em>, can reduce the information needed to represent history. We corroborate our theory
+            with experiments showing that when agents observe spatial paths, the amount of memory required to
+            learn a performant policy is reduced. Interestingly, this effect arises unintentionally, and
+            implicitly through the agent's sensory stream. We discuss the implications of our findings, and show
+            they satisfy qualitative properties previously used to ground accounts of external memory. Moving
+            forward, we anticipate further work on this subject could reveal principled ways to exploit the
+            environment as a substitute for explicit internal memory.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">A Formalism of Externalized Memory</h2>
+
+        <h3 class="title is-4">Artifacts</h3>
+        <div class="content has-text-justified">
+          <p>
+            Artifacts are features of the environment that help an agent remember its past:
+            a folded page corner, a string tied around a finger, a footprint in the snow.
+            We formalize artifacts that affect perception &mdash; observations whose presence reliably encodes
+            information about the past, enabling an agent to recover that information through observation alone.
+          </p>
+        </div>
+
+        <div class="definition-box">
+          <p class="def-label">Definition 1 — Artifact</p>
+          <p>An observation $o$ is an <strong>artifact</strong> of $o'$ if and only if:</p>
+          <ol class="def-list">
+            <li>$O_t = o$ exists for some $t > 0$,</li>
+            <li>$o \neq o'$,</li>
+            <li>
+              for all $t > 0$, $O_t = o \implies O_{t'} = o'$ for some
+              $t' \in (0,t)$, and for all $t'' \in (t',t)$, $O_{t''} \neq o'$.
+            </li>
+          </ol>
+          <p>
+            Observing the artifact $o$ provides existential certainty that its <em>referent</em> $o'$
+            must have occurred in the past, with no intervening occurrence of that referent between
+            $t'$ and $t$.
+          </p>
+        </div>
+
+        <div class="definition-box">
+          <p class="def-label">Definition 2 — Artifactual Environment</p>
+          <p>
+            An environment is <strong>artifactual</strong> if and only if
+            $\Omega_\xi$ is non-empty, where $\Omega_\xi \subseteq O$ is the set of observations
+            satisfying Definition 1.
+          </p>
+        </div>
+
+        <h3 class="title is-4">The Artifact Reduction Theorem</h3>
+        <div class="content has-text-justified">
+          <p>
+            Our main theoretical result shows that artifacts allow a history to be represented with
+            one fewer observation without changing its mutual information with the next observation.
+          </p>
+        </div>
+
+        <div class="definition-box">
+          <p class="def-label">Theorem 1 — Artifact Reduction</p>
+          <p>
+            Let $\xi$ be an artifactual environment, and let $H$ be a history from $\xi$ containing
+            $m>1$ observations and at least one artifact. There exists a reduced sequence $H'$ with
+            $m-1$ observations such that
+          </p>
+          <p class="has-text-centered">$$I(O_{t+1}; H) = I(O_{t+1}; H').$$</p>
+          <p>
+            Thus, a history containing an artifact can be reduced by at least one observation while
+            preserving the information relevant to predicting the next observation.
+          </p>
+        </div>
+
+        <h3 class="title is-4">Artifactless Copies</h3>
+        <div class="content has-text-justified">
+          <p>
+            To test whether artifacts reduce internal memory demands, we compare an artifactual
+            environment $\xi$ with an artifactless copy $\xi'$: a corresponding control environment
+            where observations no longer guarantee what occurred in the past.
+          </p>
+        </div>
+
+        <div class="definition-box">
+          <p class="def-label">Proposition — Existence of an Artifactless Copy</p>
+          <p>
+            For every artifactual environment $\xi$ and any $\epsilon \in (0,1)$, there exists an
+            artifactless copy $\xi'$ whose transition kernel differs only in its probabilities, such that
+            for all pairs $(o,o')$, with $o \in \Omega_\xi$, and non-zero time steps $t' < t$,
+          </p>
+          <p class="has-text-centered">$$P(O_{t'} = o' \mid O_t = o) \leq 1 - \epsilon.$$</p>
+          <p>
+            In this control setting, an artifact can be obscured by adding noise to the observation
+            distribution, yielding $\Omega_{\xi'} = \emptyset$.
+          </p>
+        </div>
+
+        <h3 class="title is-4">Externalizing Memory</h3>
+        <div class="content has-text-justified">
+          <p>
+            Empirically, an agent <em>externalizes memory</em> when achieving a goal requires <em>less</em>
+            internal capacity in the presence of environmental artifacts than in their absence. We compare
+            agents that differ only in capacity across an artifactual environment $\xi$ and its artifactless
+            copy $\xi'$.
+          </p>
+        </div>
+
+        <div class="definition-box">
+          <p class="def-label">Definition 3 — Externalizes Memory</p>
+          <p>Agent $\pi$ <strong>externalizes memory</strong> to $\xi$ if and only if:</p>
+          <ol class="def-list">
+            <li>$C < C'$ and $P_\xi \geq P'_{\xi'}$, for some $\pi'$,</li>
+            <li>$\forall\, \pi''$, $C'' \leq C \implies P''_{\xi'} < P_\xi$.</li>
+          </ol>
+          <p>
+            The first condition captures the actualization of external memory: performing with
+            reduced internal capacity. The second condition rules out the trivial case in which
+            $\pi'$ is extraneously large. Whenever $P_\xi = P'_{\xi'}$, the residual $C' - C$
+            quantifies the amount of externalized memory.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Experiments</h2>
+        <div class="content has-text-justified">
+          <p>
+            Agents learn to navigate a $13\times13$ gridworld emitting noisy salt-and-pepper images.
+            We compare learning under different artifact conditions across a range of system capacities,
+            with both Linear Q-learning and DQN. Across five settings, agents show evidence of using
+            spatial environments as a form of memory.
+          </p>
+        </div>
+
+        <figure class="figure-block figure-medium">
+          <img src="figures/base-environment.png" alt="Artifactless and optimal path environments.">
+          <figcaption class="figure-caption">
+            Base navigation environments. Left: artifactless setting. Right: shortest-path artifact.
+          </figcaption>
+        </figure>
+
+        <div class="columns">
+          <div class="column">
+            <div class="exp-card">
+              <h4 class="title is-5">1. Minimum-length Path</h4>
+              <p>
+                When the shortest path is visible, a linear agent with $C=64$ weights per action-value
+                outperforms an artifactless agent with $C'=144$. At $C=64$ versus $C'=256$, the paper
+                reports an externalized-memory equivalent of $48$ weights per action-value, below the
+                theoretical $169$-dimensional minimum.
+              </p>
+            </div>
+          </div>
+
+          <div class="column">
+            <div class="exp-card">
+              <h4 class="title is-5">2. Other Fixed Artifacts</h4>
+              <p>
+                Externalization persists across suboptimal, random, misleading, and non-behavioral
+                landmark artifacts. These results help rule out the simple explanation that agents merely
+                follow an optimal path.
+              </p>
+            </div>
+          </div>
+
+          <div class="column">
+            <div class="exp-card">
+              <h4 class="title is-5">3. Dynamic Path</h4>
+              <p>
+                In a non-stationary setting, agents leave behind their own fading trail, suggesting they
+                read and write to the environment without explicit instruction.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="image figure-block figure-large">
+          <img src="figures/optimal-path-total-reward.png" alt="Total reward versus capacity with and without the optimal path.">
+          <figcaption class="figure-caption">
+            Observing a spatial path reduces the necessary capacity to navigate. Averages of total
+            reward for Linear Q-learning (left) and DQN (right) are shown, along with standard-error bars. We
+            find that learning in presence of a shortest path improves performance for nearly every agent and
+            capacity. Many improvements are statistically significant 
+          </figcaption>
+        </figure>
+
+        <figure class="image figure-block">
+          <img src="figures/dynamic-path-total-reward.png" alt="Externalization with a dynamic path.">
+          <figcaption class="figure-caption">
+            Dynamic path setting. As agents move, fading traces appear at visited locations, creating a non-stationary artifact that can guide later behavior.
+          </figcaption>
+        </figure>
+
+        <figure class="image figure-block">
+          <div class="results-grid">
+            <div class="results-item">
+              <img src="figures/total_reward_all_seeds_30-59-linear.png" alt="Total reward vs. capacity for Linear Q-learning across artifact conditions.">
+              <p class="results-caption">Linear Q-learning</p>
+            </div>
+            <div class="results-item">
+              <img src="figures/total_reward_all_seeds_30-59-dqn.png" alt="Total reward vs. capacity for DQN across artifact conditions.">
+              <p class="results-caption">DQN</p>
+            </div>
+          </div>
+          <figcaption class="figure-caption">
+            Total reward as a function of system capacity, with and without artifacts.
+            Across both algorithms, the presence of an artifact reduces the capacity required to reach
+            comparable performance.
+          </figcaption>
+        </figure>
+
+        <div class="content has-text-justified">
+          <p>
+            Across every experiment, the use of external memory arises <strong>unintentionally</strong>.
+            The reward signal incentivizes only reaching the goal, never following or laying down a path,
+            yet the artifact effect emerges naturally from reinforcement learning in a sufficiently complex
+            environment.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <p><em>Citation information will be released after review.</em></p>
+  </div>
+</section>
+
+<footer class="footer site-footer">
+  <p class="credit">
+    Template based on <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+  </p>
+</footer>
+
+</body>
+</html>
