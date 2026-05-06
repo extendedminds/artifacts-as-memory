@@ -225,7 +225,7 @@
           </p>
         </div>
 
-        <figure class="figure-block figure-medium">
+        <figure class="figure-block figure-small">
           <img src="figures/base-environment.png" alt="Artifactless and optimal path environments.">
           <figcaption class="figure-caption">
             Base navigation environments. Left: artifactless setting. Right: shortest-path artifact.
@@ -267,40 +267,117 @@
           </div>
         </div>
 
-        <figure class="image figure-block figure-large">
+        <h3 class="title is-4">Experiment 1 — Minimum-length Path</h3>
+        <div class="content has-text-justified">
+          <p>
+            We first ask whether observing the shortest path from start to goal reduces the capacity
+            an agent needs to navigate. The videos below contrast the two settings: left, an agent
+            navigating with no artifact; right, the same agent with the optimal path visible.
+          </p>
+        </div>
+
+        <div class="video-row">
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls>
+              <source src="figures/videos/no_path.mp4" type="video/mp4">
+            </video>
+            <p class="video-label">Artifactless</p>
+          </div>
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls>
+              <source src="figures/videos/optimal.mp4" type="video/mp4">
+            </video>
+            <p class="video-label">Optimal Path</p>
+          </div>
+        </div>
+
+        <figure class="image figure-block figure-medium">
           <img src="figures/optimal-path-total-reward.png" alt="Total reward versus capacity with and without the optimal path.">
           <figcaption class="figure-caption">
             Observing a spatial path reduces the necessary capacity to navigate. Averages of total
             reward for Linear Q-learning (left) and DQN (right) are shown, along with standard-error bars. We
             find that learning in presence of a shortest path improves performance for nearly every agent and
-            capacity. Many improvements are statistically significant 
+            capacity. Many improvements are statistically significant across both algorithms.
           </figcaption>
         </figure>
 
-        <figure class="image figure-block">
-          <img src="figures/dynamic-path-total-reward.png" alt="Externalization with a dynamic path.">
+        <figure class="image figure-block figure-medium">
+          <img src="figures/perf_improve_shortest_path.png"
+            alt="">
           <figcaption class="figure-caption">
-            Dynamic path setting. As agents move, fading traces appear at visited locations, creating a non-stationary artifact that can guide later behavior.
+            Performance improves when agents observe the shortest path: Average reward tends to increase when the shortest path is
+            visible. This can be observed for nearly every capacity of Linear-Q and DQN; it appears most significant for higher
+            capacity systems, but also has a stark effect in the low capacity regime. Averages and standard error regions are
+            computed with 30 seeds.
           </figcaption>
         </figure>
 
-        <figure class="image figure-block">
-          <div class="results-grid">
-            <div class="results-item">
-              <img src="figures/total_reward_all_seeds_30-59-linear.png" alt="Total reward vs. capacity for Linear Q-learning across artifact conditions.">
-              <p class="results-caption">Linear Q-learning</p>
-            </div>
-            <div class="results-item">
-              <img src="figures/total_reward_all_seeds_30-59-dqn.png" alt="Total reward vs. capacity for DQN across artifact conditions.">
-              <p class="results-caption">DQN</p>
-            </div>
+        <figure class="image figure-block figure-medium">
+          <img src="figures/extern_optimal_path.png" alt="">
+          <figcaption class="figure-caption">
+            Externalization with the optimal path: Linear-Q (left) and DQN (right). Shaded regions mark capacities where the path
+            agent significantly outperforms the artifactless agent at the same capacity.
+          </figcaption>
+        </figure>
+
+        <div class="content has-text-justified">
+          <p>
+            We find evidence of externalization across several capacities and both algorithms. For example,
+            a linear agent with $C=64$ weights per action-value outperforms an artifactless agent with
+            $C'=144$. At $C=64$ versus $C'=256$, performance is matched and $48$ weights per action-value
+            are externalized — below the theoretical minimum of $169 = 13^2$ dimensions needed to
+            linearly separate every location. In this case the agent can represent a reliable policy that
+            indexes on just a few pixels of the path rather than the full image.
+          </p>
+        </div>
+
+        <h3 class="title is-4">Experiment 2 — Other Fixed Artifacts</h3>
+        <div class="content has-text-justified">
+          <p>
+            Does externalization depend on the quality of the path? We repeat the comparison with four
+            additional artifacts: a random walk, a suboptimal path, a misleading path that steers away
+            from the goal, and geometric landmarks with no directional information whatsoever. Linear
+            agents externalize memory with all four, though to varying degrees. DQN externalizes with
+            all but the misleading path. The landmark result is particularly telling: externalization
+            occurs even without any overt behavioral signal, ruling out the simple hypothesis that agents
+            merely follow an optimal route.
+          </p>
+        </div>
+
+        <figure class="image figure-block figure-medium">
+          <img src="figures/extern_other_fixed_artifacts.png" alt="">
+          <figcaption class="figure-caption">
+            Linear-Q externalization with other fixed artifacts. Shaded regions mark capacities where the artifact agent
+            significantly outperforms the artifactless agent at the same capacity.
+          </figcaption>
+        </figure>
+
+        <h3 class="title is-4">Experiment 3 — Dynamic Path</h3>
+        <div class="content has-text-justified">
+          <p>
+            In the most naturalistic setting, the artifact is generated by the agent's own movement.
+            As the agent explores, a noisy path appears at visited locations and gradually fades until
+            it is indistinguishable from the background. The agent receives no instruction to follow
+            or lay down a path — the trace emerges from ordinary navigation and goes on to guide
+            future behavior.
+          </p>
+        </div>
+
+        <div class="media-pair">
+          <div class="media-pair-figure">
+            <img src="figures/extern_dynamic.png" alt="">
+            <p class="figure-caption">
+              Externalization with a dynamic path: We observe performance uniformly increase over nearly all capacities and
+              externalization satisfied for C=256.
+            </p>
           </div>
-          <figcaption class="figure-caption">
-            Total reward as a function of system capacity, with and without artifacts.
-            Across both algorithms, the presence of an artifact reduces the capacity required to reach
-            comparable performance.
-          </figcaption>
-        </figure>
+          <div class="media-pair-video">
+            <video autoplay loop muted playsinline controls>
+              <source src="figures/videos/dynamic.mp4" type="video/mp4">
+            </video>
+            <p class="video-label">Dynamic Path</p>
+          </div>
+        </div>
 
         <div class="content has-text-justified">
           <p>
